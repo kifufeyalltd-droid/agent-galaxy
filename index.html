@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>גלקסיית הסוכנים — כיפוף אייל</title>
+<meta name="description" content="גלקסיית הסוכנים של כיפוף אייל: מצב וקידום משימות של כל הסוכנים בזמן אמת.">
+<meta name="theme-color" content="#060916">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="גלקסיית הסוכנים">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="titles">
+      <h1>גלקסיית הסוכנים</h1>
+      <p class="sub">כיפוף אייל · מצב המשימות של כל הסוכנים</p>
+    </div>
+    <div class="live">
+      <span id="dot" class="dot" aria-hidden="true"></span>
+      <div class="live-text">
+        <span id="updated">טוען נתונים…</span>
+        <span id="checked" class="muted"></span>
+      </div>
+      <button id="refresh" class="icon-btn" type="button" aria-label="רענון נתונים" title="רענון">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="strip-box" aria-labelledby="strip-title">
+    <div class="strip-head">
+      <h2 id="strip-title">התקדמות משימות פעילות</h2>
+      <span id="strip-note" class="muted"></span>
+    </div>
+    <div id="strip" class="strip"></div>
+  </section>
+
+  <section class="controls">
+    <label class="search"><span class="sr">חיפוש</span>
+      <input id="q" type="search" placeholder="חיפוש: שם סוכן, נושא או מילת מפתח" autocomplete="off" enterkeyhint="search">
+    </label>
+    <div id="pills" class="pills" role="group" aria-label="סינון לפי תחום"></div>
+  </section>
+
+  <section class="stage" id="stage" aria-label="מפת הגלקסיה">
+    <svg id="galaxy" role="img" aria-label="גלקסיית הסוכנים"></svg>
+  </section>
+
+  <section id="detail" class="detail" aria-live="polite"></section>
+
+  <section class="list" aria-labelledby="list-title">
+    <h2 id="list-title">כל הסוכנים</h2>
+    <div id="list"></div>
+  </section>
+
+  <footer class="foot muted">הנתונים נטענים מ־status.json ומתרעננים אוטומטית כל דקה כשהעמוד פתוח. אחוזים הם הערכה לפי שלבים ומסומנים בזמן הבדיקה שלהם.</footer>
+</div>
+<script type="application/json" id="fallback-status">{"schema":1,"generatedAt":"2026-12-11T12:35:45+02:00","progressAsOf":"2026-12-11T11:40:00+02:00","timezone":"Asia/Jerusalem","note":"אחוזי ההתקדמות הם הערכה לפי שלבים, נלקחו מהצ'אט של כל סוכן ומסומנים ב־asOf. לא מומצאים.","categories":[{"name":"ניהול ומרכזי","color":"#FFD27A"},{"name":"פיתוח ואפליקציות","color":"#6EA8FF"},{"name":"בדיקות QA","color":"#4FE3C1"},{"name":"שיווק ומכירות","color":"#F472B6"},{"name":"תפעול ורכש","color":"#FB9B4A"}],"agents":[{"id":"d8613667-3ed3-4729-9926-728681ad698a","k":"main","name":"גרוק ראשי","short":"גרוק ראשי","category":"ניהול ומרכזי","role":"העוזר הכללי ונקודת הפתיחה: שאלות כלליות, מחקרים, הדמיות ותמונות, ניהול הסוכנים והקמת סוכנים חדשים (למשל בודק אפליקציית), וגם עניינים אישיים.","pairs":"כל הסוכנים","keywords":"כללי ניהול מחקר הדמיה תמונות סוכנים דשבורד","rel":["app","layouts","site","qaapp","qasite","wa","fb","global","tender","hash","shop"],"pos":{"w":[500,310],"c":[210,380]},"lastActivity":"2026-12-11T11:06:41+02:00","progress":{"kind":"active","task":"דשבורד הסוכנים: גלקסיה ושגרת עדכון יומית","pct":75,"steps":"3 מתוך 4 שלבים","done":"דשבורד ראשון, עיצוב גלקסיה, והשגרה היומית הופעלה (ריצה ראשונה ב־13.12)","left":"רקע שביל חלב ריאליסטי והצגת אחוזי התקדמות, בעבודה עכשיו","asOf":"2026-12-11T11:40:00+02:00"}},{"id":"14f75d5c-f4f6-48b6-9be2-f7395d000eeb","k":"app","name":"גרוק אפליקציה","short":"גרוק אפליקציה","category":"פיתוח ואפליקציות","role":"בונה ומנהל את אפליקציית ההזמנות וההצעות לטאבלט: טופס ההזמנה, לקוחות, קטלוג, מקלדת עברית וכתיבה בעט בעברית.","pairs":"בודק אפליקציית הזמנות (שולח לו גרסאות לבדיקה), אפליקציית פריסות, גרוק חשבשבת","keywords":"הזמנות הצעות טאבלט אייפד כתב יד עט מקלדת לקוחות קטלוג","rel":["qaapp","layouts","hash"],"pos":{"w":[300,130],"c":[110,95]},"lastActivity":"2026-12-11T11:06:41+02:00","progress":{"kind":"done","task":"משטח כתיבה בעט בעברית וכפתור רענון מאולץ (אפליקציית ההזמנות)","pct":100,"done":"עלה לאוויר ב־11.12 בשעה 12:22 (קומיט 38a3ebb9) ואומת באתר החי, כולל כתיבה בעט וכפתור הרענון המאולץ","left":"אין משימה פתוחה","asOf":"2026-12-11T12:22:00+02:00","source":"דיווח גרוק אפליקציה על העלאה לאוויר, 12:22"}},{"id":"086d24b8-6140-4ee6-b996-9df955dd0152","k":"layouts","name":"אפליקציית פריסות","short":"אפליקציית פריסות","category":"פיתוח ואפליקציות","role":"בונה את אפליקציית הייצור והפריסות: רשימת חיתוך של פחים ופרופילים לייצור, מסך משרד וארכיון.","pairs":"גרוק אפליקציה (שילוב בין האפליקציות), בודק אפליקציית הזמנות (בדיקות)","keywords":"פריסות ייצור רשימת חיתוך פחים פרופילים","rel":["app","qaapp"],"pos":{"w":[190,260],"c":[320,115]},"lastActivity":"2026-12-11T11:06:41+02:00","progress":{"kind":"active","task":"תיקון 4 ממצאי QA ופריסה מחדש","pct":40,"steps":"2 מתוך 5 שלבים","done":"הדוח התקבל וארבעת התיקונים נכתבו","left":"בדיקות ופריסה ל־Render, בדיקה חוזרת של הבודק ואישור ירוק","asOf":"2026-12-11T11:40:00+02:00"}},{"id":"b5f35586-ed7d-4376-a06e-930e84c41e50","k":"site","name":"גרוק אתר","short":"גרוק אתר","category":"פיתוח ואפליקציות","role":"עורך ומעצב את האתר kifufeyal.co.il: מוצרים, תמונות, והדמיות לעיצוב מחדש. מציג הדמיה ומחכה לאישור לפני שינוי באתר החי.","pairs":"בודק אתר (מקבל ממנו רשימת תיקונים)","keywords":"אתר וורדפרס עיצוב מוצרים תמונות kifufeyal","rel":["qasite"],"pos":{"w":[270,430],"c":[80,340]},"lastActivity":"2026-12-11T11:06:41+02:00","progress":{"kind":"done","task":"תיקוני QA להדמיית Kasso (P0, P1, P2)","pct":100,"done":"כל הסעיפים תוקנו, build.py עודכן והכול נשלח לבדיקה חוזרת","left":"בדיקה חוזרת אצל בודק אתר","asOf":"2026-12-11T11:40:00+02:00"}},{"id":"c6b9102c-ced5-40d6-9410-214728d2545e","k":"qaapp","name":"בודק אפליקציית הזמנות","short":"בודק הזמנות","alias":"בצ'אטים של סוכנים אחרים מופיע כבודק אפליקציית","category":"בדיקות QA","role":"בודק כל גרסה חדשה של אפליקציית ההזמנות ושל אפליקציית הפריסות על טאבלט, כולל המרת כתב יד בעברית, ומחזיר דוח שגיאות או אישור ירוק.","pairs":"גרוק אפליקציה, אפליקציית פריסות","keywords":"בדיקה בודק qa טאבלט כתב יד הזמנות פריסות","rel":["app","layouts"],"pos":{"w":[90,150],"c":[210,225]},"lastActivity":"2026-12-11T11:06:41+02:00","progress":{"kind":"done","task":"בדיקת QA לכתיבה בעט (אפליקציית ההזמנות)","pct":100,"done":"הבדיקות הסתיימו ב־12:15 עם אישור ירוק מלא: אייפד לרוחב, אייפד לאורך ואייפון, בלי שגיאות. דוח ה־QA של אפליקציית הפריסות נמסר קודם (לא אושר)","left":"אין משימה פתוחה","asOf":"2026-12-11T12:15:00+02:00","source":"דיווח בודק אפליקציית הזמנות על אישור ירוק, 12:15"}},{"id":"5487b53f-472e-46ed-a980-055475b3a4e0","k":"qasite","name":"בודק אתר","short":"בודק אתר","category":"בדיקות QA","role":"הבודק הרשמי של האתר: בודק כל עדכון שגרוק אתר מבצע, מחזיר לו רשימת תיקונים וחוזר על הבדיקה עד לתוצאה הרצויה.","pairs":"גרוק אתר","keywords":"בדיקה בודק qa אתר","rel":["site"],"pos":{"w":[110,520],"c":[80,440]},"lastActivity":"2026-12-11T11:06:41+02:00","progress":{"kind":"active","task":"סבב QA שני להדמיית Kasso","pct":60,"steps":"3 מתוך 5 שלבים","done":"סבב ראשון הושלם, 24 סעיפים נשלחו לגרוק אתר והוא דיווח שתיקן הכול","left":"בדיקה חוזרת (עדיין לא התחילה) ואישור","asOf":"2026-12-11T11:40:00+02:00"}},{"id":"b90e7745-50a5-4b62-b7e4-5c3ccc07fe09","k":"wa","name":"גרוק ווצאפ","short":"גרוק ווצאפ","category":"שיווק ומכירות","role":"מטפל בוואטסאפ העסקי: קריאת פניות לקוחות והכנת הצעות ותשובות לאישורך. הסריקה האוטומטית הופעלה מחדש ב־11 בדצמבר ב־11:25 ורצה כל 5 דקות בשעות הפעילות.","pairs":"—","keywords":"וואטסאפ ווצאפ לקוחות הצעות מחיר","rel":[],"pos":{"w":[700,120],"c":[345,330]},"lastActivity":"2026-12-11T10:02:24+02:00","progress":{"kind":"ongoing","task":"סריקת הוואטסאפ העסקי","done":"הסריקה הופעלה מחדש ב־11:25 ורצה כל 5 דקות. הוכנה טיוטת תשובה לפנייה אחת","left":"עבודה שוטפת בלי נקודת סיום. הטיוטה לא נשלחה ומחכה לאישורך","asOf":"2026-12-11T11:40:00+02:00"}},{"id":"68c8ad6c-090f-4d2a-aa3d-386b95c4aac9","k":"fb","name":"גרוק פייסבוק","short":"גרוק פייסבוק","category":"שיווק ומכירות","role":"עמודי הפייסבוק והאינסטגרם של כיפוף אייל: ניתוח מה עובד, ועריכת סרטוני רילס מהמפעל.","pairs":"—","keywords":"פייסבוק אינסטגרם רילס סרטון רשתות","rel":[],"pos":{"w":[860,200],"c":[345,425]},"lastActivity":"2026-12-11T11:06:41+02:00","progress":{"kind":"done","task":"עריכת רילס מהמפעל (גרסאות 4 ו־5, בלי מוזיקה)","pct":100,"done":"הגרסאות נמסרו ב־2.12. שום דבר לא פורסם","left":"אין משימה פתוחה","asOf":"2026-12-11T11:40:00+02:00"}},{"id":"31df9b26-6d89-48d3-b4ee-880068d70396","k":"global","name":"שיווק עולמי","short":"שיווק עולמי","category":"שיווק ומכירות","role":"שיווק דלתות פלדה תעשייתיות לחו\"ל: בחירת שווקים, קטלוג באנגלית, פניות למפיצים ומעקב בוקר אחרי תשובות.","pairs":"—","keywords":"ייצוא חול דלתות פלדה מפיצים קטלוג אנגלית לידים","rel":[],"pos":{"w":[905,350],"c":[335,520]},"lastActivity":"2026-12-11T11:06:41+02:00","progress":{"kind":"ongoing","task":"מעקב תשובות ממפיצים בחו\"ל","done":"נשלחו 55 מיילים, 52 הגיעו ליעד ו־3 חזרו. בדיקת בוקר יומית ב־9:00 מוגדרת מ־3.12","left":"עבודה שוטפת. נכון ל־6.12 לא הגיעו תשובות אמיתיות, והוצע מייל פולואפ","asOf":"2026-12-11T11:40:00+02:00"}},{"id":"8d2b66ec-3527-41f7-98c7-508efd56670a","k":"tender","name":"גרוק מכרזים","short":"גרוק מכרזים","category":"שיווק ומכירות","role":"מחפש מכרזים פתוחים בישראל הרלוונטיים לכיפוף אייל (דלתות, חלונות, פחים, עיבוד מתכות) ומסכם אותם עם מועדי הגשה.","pairs":"—","keywords":"מכרזים מכרז דלתות ממשלה","rel":[],"pos":{"w":[770,480],"c":[335,615]},"lastActivity":"2026-12-11T11:06:41+02:00","progress":{"kind":"done","task":"סקירת מכרזים פתוחים לדלתות","pct":100,"done":"ב־4.12 נמסרו 7 מכרזי דלתות פתוחים וסקירה כללית של 8 מכרזים","left":"אין משימה פתוחה","asOf":"2026-12-11T11:40:00+02:00"}},{"id":"04e7e4e0-7743-4f80-97c4-274300813eb3","k":"hash","name":"גרוק חשבשבת","short":"גרוק חשבשבת","category":"תפעול ורכש","role":"חיבור לחשבשבת ושליפת נתונים ממנה לקריאה בלבד, למשל יתרת חוב של לקוח לפי חודשים או רשימת לקוחות.","pairs":"גרוק אפליקציה (נתוני לקוחות לאפליקציית ההזמנות)","keywords":"חשבשבת erp לקוחות חוב יתרה","rel":["app"],"pos":{"w":[430,535],"c":[95,570]},"lastActivity":"2026-12-11T11:06:41+02:00","progress":{"kind":"idle","task":"שליפת רשימת לקוחות מחשבשבת","done":"בוטלה ב־7.12 כי שלחת קובץ אקסל של הלקוחות","left":"אין משימה פתוחה","asOf":"2026-12-11T11:40:00+02:00"}},{"id":"ea1eb06f-982f-47cc-ad28-87b8fa6d61a3","k":"shop","name":"רכישות אינטרנט","short":"רכישות אינטרנט","category":"תפעול ורכש","role":"קניות באינטרנט: המלצות מוצרים, השוואת מחירים וקישורים לאתרים. עד עכשיו שימש לקנייה אישית ב־iHerb.","pairs":"—","keywords":"קניות רכישות אינטרנט iherb מוצרים","rel":[],"pos":{"w":[610,560],"c":[200,700]},"lastActivity":"2026-12-11T11:06:41+02:00","progress":{"kind":"done","task":"המלצות מוצרים מ־iHerb","pct":100,"done":"ההמלצות והקישור נמסרו ב־30.11","left":"אין משימה פתוחה","asOf":"2026-12-11T11:40:00+02:00"}}],"flow":[{"from":"app","to":"qaapp","bowWide":0,"bowCompact":0},{"from":"layouts","to":"qaapp","bowWide":0,"bowCompact":0},{"from":"app","to":"layouts","bowWide":0,"bowCompact":0},{"from":"site","to":"qasite","bowWide":0,"bowCompact":0},{"from":"hash","to":"app","bowWide":-50,"bowCompact":90}],"constellations":[{"from":"app","to":"layouts"},{"from":"app","to":"site"},{"from":"qaapp","to":"qasite"},{"from":"wa","to":"fb"},{"from":"fb","to":"global"},{"from":"global","to":"tender"},{"from":"hash","to":"shop"}]}</script>
+<script src="./app.js"></script>
+</body>
+</html>

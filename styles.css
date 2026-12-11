@@ -1,0 +1,81 @@
+:root{--space:#060916;--ink:#EEF1FF;--ink2:#AAB4E0;--line:rgba(140,150,255,.25);--panel:rgba(8,12,40,.66);--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{background:var(--space);-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Heebo","Assistant",Arial,sans-serif;line-height:1.45;
+  background:linear-gradient(rgba(6,9,22,.78),rgba(6,9,22,.9)),url("assets/milkyway-compact.jpg") center/cover fixed no-repeat,var(--space)}
+@media (min-width:700px){body{background:linear-gradient(rgba(6,9,22,.72),rgba(6,9,22,.88)),url("assets/milkyway.jpg") center/cover fixed no-repeat,var(--space)}}
+.app{max-width:1180px;margin:0 auto;padding:calc(14px + var(--safe-t)) 14px calc(28px + var(--safe-b))}
+.muted{color:var(--ink2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+h1{margin:0;font-size:26px;letter-spacing:.2px;text-shadow:0 0 18px rgba(130,150,255,.5)}
+h2{margin:0;font-size:17px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sub{margin:2px 0 0;color:var(--ink2);font-size:14px}
+.live{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.live-text{display:flex;flex-direction:column;font-size:13px;line-height:1.3}
+.dot{width:9px;height:9px;border-radius:50%;background:#888;box-shadow:0 0 0 0 transparent}
+.dot.ok{background:#4FE3C1;box-shadow:0 0 10px #4FE3C1}
+.dot.err{background:#FB9B4A;box-shadow:0 0 10px #FB9B4A}
+.dot.busy{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.icon-btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink2);width:34px;height:34px;border-radius:10px;display:grid;place-items:center;cursor:pointer}
+.icon-btn:hover,.icon-btn:focus-visible{color:var(--ink);border-color:#8f9bff}
+.icon-btn.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+
+.strip-box{margin-bottom:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.strip-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:10px}
+.strip-head .muted{font-size:12.5px}
+.strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.chip{text-align:right;padding:8px 10px;border-radius:10px;border:1px solid var(--c);background:rgba(255,255,255,.04);color:var(--ink);font:inherit;cursor:pointer}
+.chip.sel{background:rgba(255,255,255,.12)}
+.chip .r1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.chip .nm{font-weight:600;color:var(--c);font-size:14px}
+.chip .pc{font-weight:600;direction:ltr}
+.chip .tk{color:var(--ink2);font-size:12.5px;margin-top:2px}
+.bar{height:6px;border-radius:9999px;background:rgba(255,255,255,.14);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9999px;background:var(--c);box-shadow:0 0 8px var(--c);transition:width .6s ease}
+
+.controls{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.search input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:16px;outline:none}
+.search input:focus{border-color:#8f9bff}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{appearance:none;font:inherit;font-size:14px;padding:6px 14px;border-radius:9999px;border:1px solid var(--c,#8f9bff);color:var(--c,#cfd6ff);background:transparent;cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--c,#8f9bff);color:#060916;font-weight:600}
+
+.stage{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(rgba(6,9,22,.25),rgba(6,9,22,.45)),url("assets/milkyway-compact.jpg") center/cover no-repeat,#070B1F}
+@media (min-width:700px){.stage{background:linear-gradient(rgba(6,9,22,.15),rgba(6,9,22,.4)),url("assets/milkyway.jpg") center/cover no-repeat,#070B1F}}
+#galaxy{display:block;width:100%;height:auto;max-height:78vh;touch-action:manipulation}
+.twinkle{animation:tw var(--d,4s) ease-in-out infinite;animation-delay:var(--b,0s)}
+@keyframes tw{50%{opacity:.25}}
+.star{cursor:pointer;outline:none}
+.star:focus-visible .focus{stroke:#fff;stroke-width:2}
+.star .core{transition:r .2s}
+.label{font-weight:500;paint-order:stroke;stroke:#070B1F;stroke-width:4px;fill:var(--ink);pointer-events:none}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.16);stroke-width:3.5}
+.ring{fill:none;stroke-width:3.5;stroke-linecap:round;transition:stroke-dasharray .8s ease;filter:drop-shadow(0 0 4px currentColor)}
+.pct{font-size:11px;font-weight:700;fill:#fff;paint-order:stroke;stroke:#070B1F;stroke-width:3px;pointer-events:none;direction:ltr}
+
+.detail{margin-top:12px;padding:16px;border-radius:14px;background:rgba(24,28,72,.78);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.detail h3{margin:0;font-size:20px}
+.d-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+.tag{padding:2px 10px;border-radius:9999px;border:1px solid var(--c);color:var(--c);font-size:13px}
+.d-grid{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:800px){.d-grid{grid-template-columns:1fr 1fr}}
+.box{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05)}
+.box b{display:block;color:var(--ink2);font-size:12.5px;font-weight:600;margin-bottom:2px}
+.box p{margin:0}
+.task{margin-top:8px}
+.open{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:10px;background:var(--c);color:#060916;font-weight:700;text-decoration:none}
+.close{margin-inline-start:auto;appearance:none;font:inherit;border:1px solid var(--line);background:transparent;color:var(--ink2);padding:2px 10px;border-radius:9999px;cursor:pointer}
+.hint{color:var(--ink2);margin:0}
+.meta{margin-top:8px;font-size:12.5px;color:var(--ink2)}
+
+.list{margin-top:16px}
+.list h2{margin-bottom:8px}
+details.cat{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px;padding:2px 12px}
+details.cat summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--c)}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08);cursor:pointer;background:none;border-inline:0;border-bottom:0;color:inherit;font:inherit;text-align:right;width:100%}
+.row .t{color:var(--ink2);font-size:13px;flex-basis:100%}
+.foot{margin-top:18px;font-size:12px;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
