@@ -386,6 +386,10 @@
     {
       "from": "hash",
       "to": "shop"
+    },
+    {
+      "from": "layouts",
+      "to": "cnc"
     }
   ]
 }
