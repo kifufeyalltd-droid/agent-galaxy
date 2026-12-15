@@ -80,14 +80,8 @@ details.cat summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--c)
 .foot{margin-top:18px;font-size:12px;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* solar system stage */
-#solar{display:block;width:100%;touch-action:pan-y;cursor:default}
-.legend{position:absolute;inset-inline-start:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 10px;border-radius:10px;background:rgba(2,3,10,.55);font-size:12px;color:var(--ink2);pointer-events:none;max-width:calc(100% - 20px)}
-.legend span{display:inline-flex;align-items:center;gap:5px}
-.legend i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
-
 /* usage panel */
-.usage{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.usage{margin-bottom:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .gauge{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:10px}
 .gauge-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
 .gauge-top b{color:#FFD27A}
@@ -101,22 +95,3 @@ details.cat summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--c)
 .ut{height:8px;border-radius:9999px;background:rgba(255,255,255,.1);overflow:hidden}
 .ut i{display:block;height:100%;border-radius:9999px;background:var(--c);box-shadow:0 0 8px var(--c)}
 .uv{font-weight:600;color:var(--c);text-align:left;font-size:13px}
-
-/* 3D solar system */
-.stage{background:#000}
-#solar3d{display:block;width:100%;touch-action:none;cursor:grab;outline:none}
-.solar-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;direction:ltr}
-.p-label{display:flex;flex-direction:column;align-items:center;gap:1px;transform:translateY(2px);font-weight:300;letter-spacing:.3px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.8);white-space:nowrap;transition:opacity .25s;pointer-events:none;line-height:1.2}
-.p-label .p-name{font-size:12.5px;font-weight:300}
-.p-label .p-share{font-size:11px;font-weight:300;color:rgba(255,255,255,.72)}
-.p-label.sun .p-name{font-size:13.5px;color:#FFE7B8}
-.p-label.sel .p-name{font-weight:500;text-shadow:0 0 10px rgba(255,255,255,.8),0 1px 3px #000}
-.solar-hint{position:absolute;inset-inline-end:10px;top:10px;padding:4px 10px;border-radius:9999px;background:rgba(0,0,0,.35);font-size:11.5px;color:rgba(255,255,255,.6);pointer-events:none;font-weight:300}
-.solar-fallback{display:block;width:100%;height:auto}
-.foot a{color:var(--ink2)}
-@media (max-width:640px){.solar-hint{display:none}.p-label .p-name{font-size:11px}.p-label .p-share{font-size:10px}}
-.p-label .p-short{display:none}
-@media (max-width:640px){.p-label .p-name{display:none}.p-label .p-short{display:inline}.stage.solar-ready #solar, .stage #solar{display:none}}
-.p-short{font-size:12.5px;font-weight:300}
-@media (max-width:640px){.p-short{font-size:11px}}
-.p-inner{display:flex;flex-direction:column;align-items:center;gap:1px}

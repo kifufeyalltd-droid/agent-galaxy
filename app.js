@@ -127,8 +127,9 @@
     return s;
   }
 
-  /* ---------- 3D solar system (solar3d.js module) ---------- */
 
+  /* ---------- usage per agent (data/usage.json via status.usage) ---------- */
+  var USAGE_LABEL = 'ניצול יחסי (% מסך השימוש, 7 ימים אחרונים)';
   function usageEntry(a) {
     var u = state.data && state.data.usage;
     if (!u || !u.agents) return null;
@@ -138,29 +139,11 @@
   function shareOf(a) { var e = usageEntry(a); return e ? e.share_pct : 0; }
   function shareText(a) {
     var e = usageEntry(a);
-    if (!e) return '—';
+    if (!e) return '\u2014';
     if (e.display) return '\u200E' + e.display + '\u200E';
     if (e.share_pct < 1) return '\u200E<1%\u200E';
     return pctText(e.share_pct);
   }
-  window.GalaxyHost = {
-    getData: function () { return state.data; },
-    getSelected: function () { return state.selected; },
-    getHovered: function () { return state.hovered; },
-    getAgent: function (id) { return state.data ? state.data.agents.filter(function (a) { return a.id === id; })[0] : null; },
-    matches: function (a) { return matches(a); },
-    shareOf: function (a) { return shareOf(a); },
-    shareText: function (a) { return shareText(a); },
-    select: function (id) { if (id === null) { if (state.selected) select(null); return; } select(id); },
-    hover: function (id) { if (state.selected) return; if (state.hovered !== id) { state.hovered = id; renderDetail(); } },
-  };
-  function renderGalaxy() {
-    state.compact = $('stage').clientWidth < 640;
-    if (window.GalaxySolar) window.GalaxySolar.refresh();
-  }
-  window.addEventListener('galaxy-solar-ready', function () { if (state.data) renderGalaxy(); });
-
-  /* ---------- usage panel ---------- */
   function renderUsage() {
     var host = $('usage'); if (!host) return; clear(host);
     var u = state.data.usage;
@@ -170,7 +153,6 @@
     head.appendChild(el('h2', { id: 'usage-title' }, 'ניצול לפי סוכן'));
     head.appendChild(el('span', { class: 'muted' }, (u.label || USAGE_LABEL) + ' · עודכן ' + fmt(u.updated, true)));
     host.appendChild(head);
-    // weekly gauge
     var gauge = el('div', { class: 'gauge' });
     var g1 = el('div', { class: 'gauge-top' });
     g1.appendChild(el('span', null, 'מגבלה שבועית כוללת'));
@@ -181,7 +163,6 @@
     var reset = u.resets_at ? 'מתאפסת ביום שלישי ' + fmt(u.resets_at, true) + ' בשעה ' + fmt(u.resets_at, false) : '';
     gauge.appendChild(el('div', { class: 'muted gauge-note' }, [reset, u.weekly_limit_note].filter(Boolean).join(' · ')));
     host.appendChild(gauge);
-    // sorted bars, all dashboard agents
     var max = 1;
     var rows = state.data.agents.map(function (a) { return { a: a, s: shareOf(a), e: usageEntry(a) }; });
     rows.forEach(function (r) { max = Math.max(max, r.s); });
@@ -201,6 +182,115 @@
     host.appendChild(list);
   }
 
+  function renderGalaxy() {
+    var svg = $('galaxy'); clear(svg);
+    var W = state.compact ? 420 : 1000, H = state.compact ? 760 : 620;
+    var maxY = 0;
+    state.data.agents.forEach(function (a) { maxY = Math.max(maxY, pos(a)[1]); });
+    if (maxY > H - 70) H = maxY + 70;
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var activeId = state.selected || state.hovered;
+    var active = state.data.agents.filter(function (a) { return a.id === activeId; })[0];
+    var rel = related(active);
+    var data = state.data;
+
+    // defs: glow gradients per category
+    var defs = sv('defs');
+    data.categories.forEach(function (c, i) {
+      var g = sv('radialGradient', { id: 'glow' + i });
+      g.appendChild(sv('stop', { offset: '0', 'stop-color': c.color, 'stop-opacity': '.85' }));
+      g.appendChild(sv('stop', { offset: '.45', 'stop-color': c.color, 'stop-opacity': '.28' }));
+      g.appendChild(sv('stop', { offset: '1', 'stop-color': c.color, 'stop-opacity': '0' }));
+      defs.appendChild(g);
+    });
+    svg.appendChild(defs);
+    var gi = {}; data.categories.forEach(function (c, i) { gi[c.name] = i; });
+
+    // twinkling background stars (deterministic)
+    var s = 12345;
+    var rnd = function () { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+    for (var i = 0; i < 45; i++) {
+      svg.appendChild(sv('circle', { cx: (rnd() * W).toFixed(1), cy: (rnd() * H).toFixed(1), r: (0.4 + rnd() * 1.3).toFixed(2), fill: '#fff', opacity: (0.35 + rnd() * 0.6).toFixed(2), class: 'twinkle', style: '--d:' + (2 + rnd() * 4).toFixed(1) + 's;--b:' + (rnd() * 4).toFixed(1) + 's' }));
+    }
+
+    var sun = byKey('main'), sp = sun ? pos(sun) : [W / 2, H / 2];
+
+    // category nebula glow at centroid
+    data.categories.forEach(function (c) {
+      if (c.name === 'ניהול ומרכזי') return;
+      var list = data.agents.filter(function (a) { return a.category === c.name; });
+      if (!list.length) return;
+      var cx = list.reduce(function (t, a) { return t + pos(a)[0]; }, 0) / list.length;
+      var cy = list.reduce(function (t, a) { return t + pos(a)[1]; }, 0) / list.length;
+      svg.appendChild(sv('circle', { cx: cx, cy: cy, r: state.compact ? 110 : 150, fill: 'url(#glow' + gi[c.name] + ')', opacity: '.22' }));
+    });
+
+    // spokes from the central star
+    data.agents.forEach(function (a) {
+      if (a.k === 'main') return;
+      var p = pos(a), o = 0.16;
+      if (active) o = (active.k === 'main' || active.k === a.k || rel[a.k]) ? 0.5 : 0.05;
+      if (!matches(a)) o = 0.03;
+      svg.appendChild(sv('line', { x1: sp[0], y1: sp[1], x2: p[0], y2: p[1], stroke: colorOf(a.category), 'stroke-width': 1, opacity: o }));
+    });
+    // constellation lines
+    data.constellations.forEach(function (l) {
+      var a = byKey(l.from), b = byKey(l.to); if (!a || !b) return;
+      var pa = pos(a), pb = pos(b), o = 0.35;
+      if (active) o = active.category === a.category ? 0.85 : 0.1;
+      if (!matches(a) || !matches(b)) o = 0.05;
+      svg.appendChild(sv('line', { x1: pa[0], y1: pa[1], x2: pb[0], y2: pb[1], stroke: colorOf(a.category), 'stroke-width': 1.4, opacity: o }));
+    });
+    // work-flow curves
+    data.flow.forEach(function (f) {
+      var a = byKey(f.from), b = byKey(f.to); if (!a || !b) return;
+      var pa = pos(a), pb = pos(b), bow = state.compact ? f.bowCompact : f.bowWide;
+      var mx = (pa[0] + pb[0]) / 2, my = (pa[1] + pb[1]) / 2, dx = pb[0] - pa[0], dy = pb[1] - pa[1];
+      var len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var cx = mx + (-dy / len) * bow, cy = my + (dx / len) * bow;
+      var bright = active && (active.k === f.from || active.k === f.to);
+      var o = active ? (bright ? 1 : 0.1) : 0.5;
+      if (!matches(a) || !matches(b)) o = 0.05;
+      svg.appendChild(sv('path', { d: 'M ' + pa[0] + ' ' + pa[1] + ' Q ' + cx + ' ' + cy + ' ' + pb[0] + ' ' + pb[1], fill: 'none', stroke: '#FFFFFF', 'stroke-width': bright ? 2.2 : 1.4, 'stroke-dasharray': '6 5', opacity: o }));
+    });
+
+    // stars
+    data.agents.forEach(function (a) {
+      var p = pos(a), x = p[0], y = p[1], color = colorOf(a.category), isMain = a.k === 'main';
+      var op = !matches(a) ? 0.14 : (active && !rel[a.k] ? 0.3 : 1);
+      var g = sv('g', { class: 'star', tabindex: '0', role: 'button', 'aria-label': a.name, opacity: op });
+      var R = isMain ? 15 : 10, glowR = isMain ? 46 : 32, spike = isMain ? 30 : 20;
+      g.appendChild(sv('circle', { cx: x, cy: y, r: glowR, fill: 'url(#glow' + (gi[a.category] != null ? gi[a.category] : 0) + ')' }));
+      [[x - spike, y, x + spike, y], [x, y - spike, x, y + spike]].forEach(function (l) {
+        g.appendChild(sv('line', { x1: l[0], y1: l[1], x2: l[2], y2: l[3], stroke: color, 'stroke-width': 1.6, 'stroke-linecap': 'round', opacity: .85 }));
+      });
+      var d = spike * 0.55;
+      [[x - d, y - d, x + d, y + d], [x - d, y + d, x + d, y - d]].forEach(function (l) {
+        g.appendChild(sv('line', { x1: l[0], y1: l[1], x2: l[2], y2: l[3], stroke: color, 'stroke-width': 1, opacity: .5 }));
+      });
+      g.appendChild(sv('circle', { cx: x, cy: y, r: R, fill: color, class: 'core' }));
+      g.appendChild(sv('circle', { cx: x, cy: y, r: R * 0.45, fill: '#fff' }));
+
+      // progress ring (only where a verified percentage exists)
+      var pr = a.progress, ringR = isMain ? 28 : 22;
+      if (typeof pr.pct === 'number') {
+        var C = 2 * Math.PI * ringR;
+        g.appendChild(sv('circle', { cx: x, cy: y, r: ringR, class: 'ring-bg' }));
+        g.appendChild(sv('circle', { cx: x, cy: y, r: ringR, class: 'ring', stroke: color, style: 'color:' + color, 'stroke-dasharray': (C * pr.pct / 100).toFixed(1) + ' ' + C.toFixed(1), transform: 'rotate(-90 ' + x + ' ' + y + ')', opacity: pr.kind === 'done' ? 0.55 : 1 }));
+        if (pr.kind === 'active') g.appendChild(sv('text', { x: x, y: y - ringR - 5, 'text-anchor': 'middle', class: 'pct' }, pctText(pr.pct)));
+      }
+      var fr = sv('circle', { cx: x, cy: y, r: ringR + 6, fill: 'none', class: 'focus' }); g.appendChild(fr);
+      if (state.selected === a.id) g.appendChild(sv('circle', { cx: x, cy: y, r: ringR + 8, fill: 'none', stroke: '#fff', 'stroke-dasharray': '4 4' }));
+      g.appendChild(sv('text', { x: x, y: y + ringR + 18, 'text-anchor': 'middle', 'font-size': state.compact ? 16 : 15, class: 'label' }, a.short));
+
+      g.addEventListener('click', function (e) { e.stopPropagation(); select(a.id); });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(a.id); } });
+      g.addEventListener('mouseenter', function () { if (!state.selected && state.hovered !== a.id) { state.hovered = a.id; renderDetail(); } });
+      g.addEventListener('mouseleave', function () { if (state.hovered === a.id) { state.hovered = null; if (!state.selected) renderDetail(); } });
+      svg.appendChild(g);
+    });
+  }
+
   function box(title, text) {
     var b = el('div', { class: 'box' }); b.appendChild(el('b', null, title)); b.appendChild(el('p', null, text)); return b;
   }
@@ -209,7 +299,7 @@
     var host = $('detail'); clear(host);
     var id = state.selected || state.hovered;
     var a = state.data.agents.filter(function (x) { return x.id === id; })[0];
-    if (!a) { host.appendChild(el('p', { class: 'hint' }, 'לחיצה על כוכב הלכת (או על השמש) מציגה את תפקיד הסוכן, הניצול שלו, מה הושלם ומה נשאר.')); return; }
+    if (!a) { host.appendChild(el('p', { class: 'hint' }, 'לחיצה על כוכב מציגה את תפקיד הסוכן, מה הושלם ומה נשאר.')); return; }
     var color = colorOf(a.category), p = a.progress;
     host.style.borderColor = color + '88'; host.style.setProperty('--c', color);
     var head = el('div', { class: 'd-head' });
@@ -269,7 +359,7 @@
   function render() {
     if (!state.data) { $('updated').textContent = 'לא ניתן לטעון נתונים'; $('dot').className = 'dot err'; return; }
     state.compact = $('stage').clientWidth < 640;
-    renderHeader(); renderStrip(); renderPills(); renderDetail(); renderUsage(); renderList(); renderGalaxy();
+    renderHeader(); renderStrip(); renderPills(); renderUsage(); renderGalaxy(); renderDetail(); renderList();
   }
 
   /* ---------- wiring ---------- */
