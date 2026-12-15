@@ -84,7 +84,7 @@ async function start() {
   controls.minPolarAngle = 0.15;
   controls.maxPolarAngle = Math.PI * 0.5 - 0.04;
   controls.autoRotate = !reduceMotion;
-  controls.autoRotateSpeed = 0.18;
+  controls.autoRotateSpeed = 0.06;
   controls.rotateSpeed = 0.6;
   controls.zoomSpeed = 0.8;
   let userActive = false, idleTimer = 0;
@@ -100,7 +100,7 @@ async function start() {
   await Promise.all(names.map(async (n) => { T[n] = await loadTex(n, n !== 'saturn_ring'); }));
   T.stars.mapping = THREE.EquirectangularReflectionMapping;
   scene.background = T.stars;
-  scene.backgroundIntensity = 0.55;
+  scene.backgroundIntensity = 2.4;
 
   // lights: the Sun is a point light; a faint ambient keeps night sides barely readable
   const sunLight = new THREE.PointLight(0xfff4e6, 4.2, 0, 0);
@@ -110,8 +110,8 @@ async function start() {
   scene.add(new THREE.HemisphereLight(0x8f9cc8, 0x1a1a2a, 0.28));
 
   // sun
-  const SUN_R = 5.0;
-  const ORBIT_START = 14.5, ORBIT_STEP = 5.3, ORBIT_STEP_C = 5.0;
+  const SUN_R = 5.6;
+  const ORBIT_START = 15.5, ORBIT_STEP = 4.3, ORBIT_STEP_C = 4.1;
   const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(SUN_R, 64, 48), new THREE.MeshBasicMaterial({ map: T.sun, color: new THREE.Color(1.6, 1.45, 1.2) }));
   scene.add(sunMesh);
   // corona sprite
@@ -127,8 +127,8 @@ async function start() {
     g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
-  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: coronaTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.95 }));
-  corona.scale.set(SUN_R * 7.5, SUN_R * 7.5, 1);
+  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: coronaTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.85 }));
+  corona.scale.set(SUN_R * 4.2, SUN_R * 4.2, 1);
   scene.add(corona);
 
   // postprocessing: bloom for the sun
@@ -139,7 +139,7 @@ async function start() {
   composer.addPass(new OutputPass());
 
   // ---------- bodies ----------
-  const START_ANGLES = [-125, -62, 180, -25, 172, 8, -98, 142, -40, 192, -140, 30, 100].map((d) => d * Math.PI / 180);
+  const START_ANGLES = [-125, -62, 180, -25, 214, 8, -98, 142, -40, 192, -150, 30, 160].map((d) => d * Math.PI / 180);
   const planets = []; // {agent, body, group, mesh, orbitR, angle, speed, label, radius}
   const orbitLines = [];
   let mappingKey = '';
@@ -175,7 +175,7 @@ async function start() {
         '  float d = dot(n, normalize(sunDirView));',
         '  float day = smoothstep(-0.12, 0.22, d);',
         '  vec3 dayC = toLinear(texture2D(dayMap, vUv).rgb) * (0.04 + 0.96 * max(d, 0.0));',
-        '  vec3 nightC = toLinear(texture2D(nightMap, vUv).rgb) * 1.6 + toLinear(texture2D(dayMap, vUv).rgb) * 0.015;',
+        '  vec3 nightC = toLinear(texture2D(nightMap, vUv).rgb) * 1.2 + toLinear(texture2D(dayMap, vUv).rgb) * 0.5;',
         '  gl_FragColor = vec4(mix(nightC, dayC, day), 1.0);',
         '  #include <tonemapping_fragment>',
         '  #include <colorspace_fragment>',
@@ -244,20 +244,22 @@ async function start() {
     if (sunAgent && !sunLabel) {
       sunLabel = makeLabel(sunAgent, true);
       sunLabel.center.set(0.5, 0);
-      sunLabel.position.set(0, -SUN_R - 1.6, 0);
+      sunLabel.position.set(0, 0, SUN_R + 1.0);
       scene.add(sunLabel);
     }
     const others = data.agents.filter((a) => a.k !== 'main');
     // angles: 0 = +x, PI/2 = toward camera (+z), -PI/2 = far side
     const dg = Math.PI / 180;
     // rank by usage share desc, stable by dashboard order for ties
-    const ranked = others.map((a, i) => ({ a, i, s: host.shareOf(a) })).sort((p, q) => q.s - p.s || p.i - q.i);
+    const uOrder = ((data.usage && data.usage.agents) || []).map((x) => x.name);
+    const uIdx = (a) => { const k = uOrder.indexOf(a.name); return k < 0 ? 999 : k; };
+    const ranked = others.map((a, i) => ({ a, i, s: host.shareOf(a) })).sort((p, q) => q.s - p.s || uIdx(p.a) - uIdx(q.a) || p.i - q.i);
     const compact = stage.clientWidth < 640;
     ranked.forEach((rk, idx) => {
       const body = BODIES[idx] || BODIES[BODIES.length - 1];
       const share = rk.s;
-      let radius = 1.35 + 3.3 * Math.sqrt(Math.min(share, 50) / 41);
-      if (share === 0) radius = 1.25;
+      let radius = 1.75 + 4.3 * Math.sqrt(Math.min(share, 50) / 41);
+      if (share === 0) radius = 1.6;
       const orbitR = ORBIT_START + idx * (compact ? ORBIT_STEP_C : ORBIT_STEP);
       const group = new THREE.Group();
       const tilt = new THREE.Group();
@@ -265,8 +267,9 @@ async function start() {
       group.add(tilt);
       let mesh;
       if (body.key === 'earth') {
-        mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 48), makeEarth());
+        mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 48), new THREE.MeshStandardMaterial({ map: T.earth_day, roughness: 0.85, metalness: 0, emissive: new THREE.Color(0xffffff), emissiveMap: T.earth_day, emissiveIntensity: 0.16 }));
         const clouds = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.018, 64, 48), makeClouds());
+        clouds.userData.agentId = rk.a.id;
         tilt.add(clouds);
         group.userData.clouds = clouds;
       } else {
@@ -285,9 +288,9 @@ async function start() {
       const orbit = makeOrbit(orbitR);
       scene.add(orbit); orbitLines.push(orbit);
       const label = makeLabel(rk.a, false);
-      label.position.set(0, radius * (body.rings ? 1.15 : 1) + 0.5, 0);
+      label.position.set(0, 0, 0);
       group.add(label);
-      planets.push({ agent: rk.a, body, group, mesh, orbitR, angle, speed: (2 * Math.PI) / (140 + idx * 38), label, radius, share });
+      planets.push({ agent: rk.a, body, group, mesh, orbitR, angle, speed: (2 * Math.PI) / (900 + idx * 160), label, radius, share });
     });
   }
   let sunLabel = null;
@@ -331,9 +334,9 @@ async function start() {
     camera.fov = compact ? 48 : 42;
     camera.updateProjectionMatrix();
     if (first || !userActive) {
-      const d2 = (outer * 1.0) / Math.tan(Math.min(vfov, hfov) / 2) * (compact ? 0.62 : 0.70);
-      if (compact) camera.position.set(0, d2 * 0.84, d2 * 0.54);
-      else camera.position.set(0, d2 * 0.66, d2 * 0.75);
+      const d2 = (outer * 1.0) / Math.tan(Math.min(vfov, hfov) / 2) * (compact ? 1.06 : 0.78);
+      if (compact) camera.position.set(0, d2 * 0.80, d2 * 0.60);
+      else camera.position.set(0, d2 * 0.62, d2 * 0.78);
       controls.target.set(0, 0, 0);
     }
     controls.maxDistance = dist * 1.6;
@@ -396,13 +399,16 @@ async function start() {
       }
     });
     controls.update();
+    { const upL = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+      planets.forEach((p) => { const k = p.radius * (p.body.rings ? 1.75 : 1.12) + 0.35; p.label.position.copy(upL).multiplyScalar(k); }); }
+    if (sunLabel) { const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1); sunLabel.position.copy(up).multiplyScalar(-(SUN_R + 0.9)); }
     // sun direction in view space for earth shaders
     const sunView = new THREE.Vector3(0, 0, 0).applyMatrix4(camera.matrixWorldInverse);
     planets.forEach((p) => {
       if (p.body.key !== 'earth') return;
       const pos = new THREE.Vector3(); p.group.getWorldPosition(pos); pos.applyMatrix4(camera.matrixWorldInverse);
       sunDirView.copy(sunView).sub(pos).normalize();
-      p.mesh.material.uniforms.sunDirView.value.copy(sunDirView);
+      if (p.mesh.material.uniforms && p.mesh.material.uniforms.sunDirView) p.mesh.material.uniforms.sunDirView.value.copy(sunDirView);
       if (p.group.userData.clouds) p.group.userData.clouds.material.uniforms.sunDirView.value.copy(sunDirView);
     });
     updateLabels();
@@ -416,11 +422,11 @@ async function start() {
     const items = [];
     const els = [sunLabel].concat(planets.map((p) => p.label)).filter(Boolean);
     els.forEach((l) => {
-      const inner = l.element.firstChild;
+      const inner = l.element.querySelector('.p-inner') || l.element.firstChild;
       inner.style.transform = 'translateY(0px)';
     });
     els.forEach((l) => {
-      const inner = l.element.firstChild;
+      const inner = l.element.querySelector('.p-inner') || l.element.firstChild;
       const r = inner.getBoundingClientRect();
       if (r.width === 0) return;
       items.push({ inner, x1: r.left, x2: r.right, y1: r.top, y2: r.bottom, dy: 0, fixed: l === sunLabel });
@@ -485,6 +491,7 @@ async function start() {
     if (key !== mappingKey) { mappingKey = key; build(); }
     update(0);
   }
+
 
   window.GalaxySolar = { refresh, requestRender };
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (resize()) { mappingKey = ''; refresh(); } }).observe(stage);
