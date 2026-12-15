@@ -79,3 +79,25 @@ details.cat summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--c)
 .row .t{color:var(--ink2);font-size:13px;flex-basis:100%}
 .foot{margin-top:18px;font-size:12px;text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* solar system stage */
+#solar{display:block;width:100%;touch-action:pan-y;cursor:default}
+.legend{position:absolute;inset-inline-start:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 10px;border-radius:10px;background:rgba(2,3,10,.55);font-size:12px;color:var(--ink2);pointer-events:none;max-width:calc(100% - 20px)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c)}
+
+/* usage panel */
+.usage{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.gauge{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:10px}
+.gauge-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px}
+.gauge-top b{color:#FFD27A}
+.gauge-bar{height:10px;--c:#FFD27A}
+.gauge-note{font-size:12.5px;margin-top:6px}
+.ubars{display:grid;gap:4px}
+@media (min-width:800px){.ubars{grid-template-columns:1fr 1fr;column-gap:18px}}
+.ubar{display:grid;grid-template-columns:minmax(96px,34%) 1fr 48px;align-items:center;gap:8px;padding:4px 6px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:13.5px;text-align:right;cursor:pointer}
+.ubar:hover,.ubar.sel{background:rgba(255,255,255,.08)}
+.un{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ut{height:8px;border-radius:9999px;background:rgba(255,255,255,.1);overflow:hidden}
+.ut i{display:block;height:100%;border-radius:9999px;background:var(--c);box-shadow:0 0 8px var(--c)}
+.uv{font-weight:600;color:var(--c);text-align:left;font-size:13px}

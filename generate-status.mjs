@@ -97,6 +97,14 @@ const status = {
   flow: seed.flow,
   constellations: seed.constellations,
 };
+// usage per agent (data/usage.json, hand-maintained from the usage report). Kept so daily regeneration does not drop it.
+const usagePath = path.join(ROOT, 'data/usage.json');
+if (fs.existsSync(usagePath)) {
+  status.usage = readJson(usagePath);
+  const names = new Set(agents.map((a) => a.name));
+  for (const u of status.usage.agents || []) if (!names.has(u.name)) warnings.push('usage name not on dashboard: ' + u.name);
+} else warnings.push('data/usage.json missing; status.json has no usage');
+
 fs.writeFileSync(path.join(ROOT, 'status.json'), JSON.stringify(status, null, 2) + '\n');
 
 // 3. refresh the inline fallback in index.html (used only if fetch fails)
